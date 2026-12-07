@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Retrato Equestre</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+  /* AgrOr7 — "Campo Dourado" + conceito "O Retrato": fotografia golden-hour tratada no verde/dourado da marca,
+     tipografia editorial Fraunces + Hanken, e uma moldura passe-partout (marcas de canto) que envolve cada tela. */
+  :root{
+    --ground:#0F1A14; --surface:#16271D; --surface-2:#13211A; --raise:#1C2F23;
+    --fg:#EFE7D6; --muted:#BAB4A2; --faint:#8C9384;
+    --line:#36473A; --line-soft:#283A2E;
+    --gold:#C9A24B; --gold-deep:#A9792F; --gold-soft:#E2C479;
+    --gold-weak:rgba(201,162,75,.13); --gold-line:rgba(201,162,75,.34);
+    --ink-on-gold:#17251C; --focus:#E2C479;
+    --paper:#F3EDDF; --paper-ink:#1C2E22; --paper-muted:#5A6A5D; --paper-line:#D8CEB4; --gold-on-paper:#95702A;
+    --serif:"Fraunces",Georgia,"Times New Roman",serif;
+    --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --gutter:max(18px,env(safe-area-inset-left,0px));
+    --gutter-r:max(18px,env(safe-area-inset-right,0px));
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--ground); color:var(--fg); font-family:var(--sans);
+    font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased}
+
+  .rail{position:sticky; top:env(safe-area-inset-top,0px); z-index:20;
+    height:3px; background:var(--line-soft); overflow:hidden}
+  .rail>span{display:block; height:100%; width:0;
+    background:linear-gradient(90deg,var(--gold-deep),var(--gold-soft)); transition:width .45s ease}
+  .rail[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){.rail>span{transition:none}}
+
+  .wrap{min-height:100dvh; display:flex; flex-direction:column}
+  .stage{flex:1; display:flex; flex-direction:column}
+  .stage.center{justify-content:center}
+  .stage.top{justify-content:flex-start}
+
+  .col{width:100%; max-width:640px; margin:0 auto;
+    padding-left:var(--gutter); padding-right:var(--gutter-r);
+    padding-block:clamp(22px,5vh,48px)}
+
+  h1,h2{font-family:var(--serif); font-weight:500; text-wrap:balance; margin:0; color:var(--fg)}
+  strong{font-weight:600; color:var(--fg)}
+
+  /* passe-partout */
+  .sheet{position:relative; background:var(--surface); border:1px solid var(--line);
+    border-radius:5px; padding:clamp(1.4rem,5vw,2.4rem)}
+  .sheet::after{content:""; position:absolute; inset:7px; border:1px solid var(--line-soft);
+    border-radius:3px; pointer-events:none}
+  .cm{position:absolute; width:11px; height:11px; pointer-events:none; z-index:1}
+  .cm-tl{top:13px; left:13px; border-top:1.5px solid var(--gold); border-left:1.5px solid var(--gold)}
+  .cm-tr{top:13px; right:13px; border-top:1.5px solid var(--gold); border-right:1.5px solid var(--gold)}
+  .cm-bl{bottom:13px; left:13px; border-bottom:1.5px solid var(--gold); border-left:1.5px solid var(--gold)}
+  .cm-br{bottom:13px; right:13px; border-bottom:1.5px solid var(--gold); border-right:1.5px solid var(--gold)}
+
+  .sheet-head{display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:0 0 1.1rem}
+  .eyebrow{display:flex; align-items:center; gap:.55rem; margin:0;
+    font-size:.82rem; font-weight:600; letter-spacing:.01em; color:var(--gold)}
+  .eyebrow::before{content:""; width:22px; height:1.5px; background:var(--gold); flex:none; border-radius:2px}
+  .count{font-size:.78rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+
+  .q{font-family:var(--serif); font-size:clamp(1.55rem,5.2vw,2.1rem); font-weight:500;
+    line-height:1.17; letter-spacing:-.01em; text-wrap:balance; margin:0 0 .55rem; outline:none}
+  .help{color:var(--muted); font-size:1rem; margin:0 0 1.5rem; max-width:52ch}
+
+  .options{display:flex; flex-direction:column; gap:.55rem; margin:0}
+  .opt{appearance:none; text-align:left; width:100%; font:inherit; color:var(--fg); min-height:52px;
+    background:var(--raise); border:1.5px solid var(--line); border-radius:12px;
+    padding:.85rem 1.05rem; cursor:pointer; display:flex; align-items:center; gap:.8rem;
+    transition:border-color .15s, background .15s}
+  .opt:hover{border-color:var(--gold-line)}
+  .opt .tick{width:20px; height:20px; flex:none; border-radius:50%; border:1.7px solid var(--faint);
+    display:grid; place-items:center; color:var(--ink-on-gold)}
+  .opt.multi .tick{border-radius:6px}
+  .opt[aria-pressed="true"]{border-color:var(--gold); background:var(--gold-weak)}
+  .opt[aria-pressed="true"] .tick{border-color:var(--gold); background:var(--gold)}
+  .opt[aria-pressed="true"] .tick svg{display:block}
+  .opt .tick svg{display:none; width:12px; height:12px}
+
+  .chips{display:flex; flex-wrap:wrap; gap:.5rem}
+  .chip{appearance:none; font:inherit; color:var(--fg); background:var(--raise); min-height:46px;
+    border:1.5px solid var(--line); border-radius:999px; padding:.6rem 1.15rem; cursor:pointer;
+    transition:border-color .15s, background .15s}
+  .chip:hover{border-color:var(--gold-line)}
+  .chip[aria-pressed="true"]{border-color:var(--gold); background:var(--gold-weak); color:var(--gold-soft); font-weight:600}
+
+  textarea,input.fld,select{width:100%; font:inherit; color:var(--fg); background:var(--raise);
+    border:1.5px solid var(--line); border-radius:12px; padding:.85rem .95rem}
+  textarea{min-height:122px; resize:vertical}
+  input.fld{min-height:50px}
+  textarea::placeholder,input.fld::placeholder{color:var(--muted); opacity:.85}
+  textarea:focus,input.fld:focus,select:focus,.opt:focus-visible,.chip:focus-visible,.btn:focus-visible,.link:focus-visible,summary:focus-visible{
+    outline:2.5px solid var(--focus); outline-offset:2px}
+  .mini{font-size:.84rem; color:var(--muted); margin:.55rem 0 0}
+
+  .actions{display:flex; align-items:center; gap:.7rem; margin-top:1.8rem}
+  .helper{font-size:.84rem; color:var(--muted); margin:.9rem 0 0; min-height:0}
+  .btn{appearance:none; font:inherit; font-weight:600; border-radius:11px; padding:.82rem 1.5rem;
+    min-height:48px; cursor:pointer; border:1.5px solid transparent;
+    transition:filter .15s, opacity .15s, border-color .15s, background .15s}
+  .btn-primary{background:var(--gold); color:var(--ink-on-gold); border-color:var(--gold)}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-primary[disabled]{opacity:.4; cursor:not-allowed; filter:none}
+  .btn-lg{font-size:1.05rem; padding:.95rem 1.8rem}
+  .btn-ghost{background:transparent; color:var(--muted); border-color:transparent; padding:.82rem .55rem}
+  .btn-ghost:hover{color:var(--fg)}
+  .btn-outline{background:transparent; color:var(--gold-soft); border-color:var(--gold-line)}
+  .btn-outline:hover{border-color:var(--gold)}
+  .spacer{flex:1}
+  .link{background:none; border:none; color:var(--gold-soft); font:inherit; font-weight:600;
+    text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--gold-line);
+    cursor:pointer; padding:.4rem 0; min-height:44px}
+
+  /* crest + wordmark */
+  .crest{display:block; width:auto; height:auto}
+  .wordmark{display:flex; flex-direction:column; align-items:center; gap:.1rem; margin-top:2.2rem; color:var(--muted)}
+  .wm-name{font-family:var(--serif); font-size:1.05rem; font-weight:600; color:var(--gold-soft); letter-spacing:.02em}
+  .wm-tag{font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted)}
+
+  /* ---------- LANDING: hero dividido (texto esq. / foto dir.) ---------- */
+  .hero{position:relative; width:100%; display:grid; grid-template-columns:1fr; min-height:100svh}
+  @media (min-width:860px){.hero{grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr)}}
+  .hero-panel{display:flex; flex-direction:column; justify-content:center; order:2;
+    padding-left:var(--gutter); padding-right:var(--gutter-r);
+    padding-top:clamp(2rem,5vh,3.2rem); padding-bottom:clamp(2.4rem,5vh,3.4rem)}
+  @media (min-width:860px){.hero-panel{order:1; padding-left:clamp(2rem,5vw,4.2rem); padding-right:clamp(1.6rem,3vw,2.8rem)}}
+  .hero-media{position:relative; order:1; min-height:44vh; overflow:hidden; background:var(--surface-2)}
+  @media (min-width:860px){.hero-media{order:2; min-height:100svh}}
+  .hero-media img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 34%}
+  @media (min-width:860px){.hero-media img{object-position:50% 42%}}
+  .hero-media::after{content:""; position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(15,26,20,.32), rgba(15,26,20,0) 40%)}
+  @media (min-width:860px){.hero-media::after{background:linear-gradient(to right, var(--ground), rgba(15,26,20,0) 18%)}}
+  .hero-crest{width:clamp(120px,15vw,152px); height:auto; margin:0 0 1.4rem; display:block}
+  .hero-eyebrow{display:flex; align-items:center; gap:.6rem; margin:0 0 1rem;
+    font-size:.84rem; font-weight:600; letter-spacing:.02em; color:var(--gold)}
+  .hero-eyebrow::before{content:""; width:28px; height:1.5px; background:var(--gold); flex:none}
+  .hero-title{font-family:var(--serif); font-weight:500; color:var(--fg);
+    font-size:clamp(2.05rem,4.3vw,3.1rem); line-height:1.08; letter-spacing:-.02em;
+    text-wrap:balance; margin:0 0 1.1rem; max-width:15ch}
+  .hero-sub{color:var(--muted); font-size:clamp(1.02rem,1.25vw,1.12rem); line-height:1.55; max-width:46ch; margin:0 0 .8rem}
+  .hero-note{color:var(--fg); font-size:1.05rem; margin:0 0 1.9rem; font-style:italic; font-family:var(--serif)}
+  .hero-cta{align-self:flex-start}
+  .facts{list-style:none; margin:2.2rem 0 0; padding:1.5rem 0 0; border-top:1px solid var(--line-soft);
+    display:grid; grid-template-columns:1fr 1fr; gap:.7rem 1.4rem; max-width:460px}
+  .fact{display:flex; align-items:center; gap:.5rem; color:var(--muted); font-size:.92rem}
+  .fact::before{content:""; width:5px; height:5px; border-radius:50%; background:var(--gold); flex:none}
+  .scrollcue{display:none}
+  @media (min-width:860px){.scrollcue{display:flex; align-items:center; gap:.45rem; position:absolute; z-index:2;
+    left:clamp(2rem,5vw,4.2rem); bottom:1.5rem; color:var(--muted); font-size:.78rem; letter-spacing:.05em}}
+  .scrollcue svg{width:14px; height:14px}
+  @keyframes nudge{0%,100%{transform:translateY(0)} 50%{transform:translateY(3px)}}
+  .scrollcue svg{animation:nudge 2.4s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){.scrollcue svg{animation:none}}
+
+  /* seção "Como funciona" — escura, no tom da marca, com leve separação do herói */
+  .how{background:var(--surface-2); color:var(--fg); border-top:1px solid var(--line-soft)}
+  .how .col{padding-block:clamp(2.6rem,7vh,4.6rem)}
+  .sec-kicker{display:flex; align-items:center; gap:.6rem; margin:0 0 1.5rem;
+    font-size:.8rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gold)}
+  .sec-kicker::before{content:""; width:26px; height:1.5px; background:var(--gold)}
+  .steps{display:flex; flex-direction:column; margin:0}
+  .step-row{display:flex; gap:1.2rem; padding:1.35rem 0; border-top:1px solid var(--line)}
+  .step-row:first-child{border-top:none; padding-top:0}
+  .step-num{font-family:var(--serif); font-size:1.7rem; font-weight:500; color:var(--gold); line-height:1;
+    font-variant-numeric:tabular-nums; flex:none; width:2.3rem}
+  .step-ttl{font-family:var(--serif); font-size:1.3rem; font-weight:500; margin:0 0 .25rem; color:var(--fg)}
+  .step-txt{color:var(--muted); font-size:1.02rem; margin:0; max-width:52ch}
+  .panel{background:var(--ground); border:1px solid var(--line); border-radius:14px; padding:1rem 1.1rem; margin:2rem 0 0}
+  .panel summary{cursor:pointer; font-weight:600; color:var(--gold-soft); list-style:none; min-height:44px; display:flex; align-items:center}
+  .panel summary::-webkit-details-marker{display:none}
+  .panel summary::before{content:"+"; color:var(--gold); margin-right:.5rem; font-weight:700}
+  .panel[open] summary::before{content:"\2013"}
+  .panel ul{margin:.3rem 0 0; padding-left:1.1rem; color:var(--muted); font-size:.95rem}
+  .panel li{margin:.4rem 0}
+  .how .wordmark{color:var(--muted); margin-top:2.4rem}
+  .how .wm-name{color:var(--gold-soft)}
+  .how .wm-tag{color:var(--muted)}
+
+  /* transition */
+  .tr-dot{width:54px; height:54px; border-radius:50%; background:var(--gold-weak);
+    border:1.5px solid var(--gold-line); color:var(--gold-soft); display:grid; place-items:center;
+    font-family:var(--serif); font-size:1.4rem; font-weight:600; margin:0 0 1.2rem}
+  .tr-ttl{font-family:var(--serif); font-size:clamp(1.8rem,6vw,2.4rem); font-weight:500; margin:0 0 .5rem; outline:none}
+
+  @keyframes rise{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  .anim-rise{animation:rise .5s ease both}
+  @media (prefers-reduced-motion:reduce){.anim-rise{animation:none}}
+
+  /* ---------- RETRATO ---------- */
+  .retrato .sheet{padding:clamp(1.6rem,5.5vw,2.8rem)}
+  .r-crest{width:104px; margin:0 auto .6rem; display:block}
+  .rkicker{font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--gold);
+    font-weight:600; margin:.2rem 0 .7rem; text-align:center}
+  .retrato h1{font-size:clamp(1.7rem,5.6vw,2.2rem); margin:0 0 .35rem; text-align:center; outline:none}
+  .retrato .sub{color:var(--muted); margin:0 auto 1.4rem; max-width:40ch; font-size:.96rem; text-align:center}
+  .rblock{border-top:1px solid var(--gold-line); padding:1.15rem 0}
+  .rlabel{font-family:var(--serif); font-size:.95rem; font-style:italic; color:var(--gold-soft);
+    font-weight:500; margin:0 0 .4rem}
+  .rtext{margin:0; font-size:1.04rem; color:var(--fg)}
+  .rquote{font-family:var(--serif); font-size:1.42rem; line-height:1.28; font-weight:500; text-wrap:balance; margin:.1rem 0 0; color:var(--fg)}
+  .rtags{display:flex; flex-wrap:wrap; gap:.4rem; margin:.55rem 0 0}
+  .rtag{font-size:.86rem; background:var(--gold-weak); color:var(--gold-soft);
+    border:1px solid var(--gold-line); border-radius:999px; padding:.3rem .78rem}
+  .r-foot{color:var(--muted); font-size:.9rem; margin:1.4rem auto 0; max-width:46ch; text-align:center; text-wrap:balance}
+  .submit-status{margin:0 0 1.3rem}
+  .ss{border-radius:10px; padding:.72rem .9rem; font-size:.92rem; border:1px solid; text-align:left}
+  .ss-info{color:var(--gold-soft); border-color:var(--gold-line); background:var(--gold-weak)}
+  .ss-done{color:#b7e0c3; border-color:rgba(130,190,150,.42); background:rgba(130,190,150,.12)}
+  .ss-err{color:#f0c3b2; border-color:rgba(220,140,110,.5); background:rgba(220,140,110,.12)}
+  pre.dump{white-space:pre-wrap; word-break:break-word; background:var(--surface-2); min-width:0;
+    border:1px solid var(--line); border-radius:12px; padding:.9rem; font-size:.78rem;
+    max-height:300px; overflow:auto; margin:.8rem 0 0; color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="rail" id="rail" role="progressbar" aria-label="Progresso da pesquisa" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="railfill"></span></div>
+<div class="wrap">
+  <main class="stage" id="stage"></main>
+</div>
+
+<script src="config.js"></script>
+<script>
+var UFS=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+
+/* mapeamento de cada passo ao seu Momento (1–8), para progresso monotônico */
+var MOM={q1:1,q2:1,q3:1,q4:1, t1:2,q5:2,q6:2,q7:2, t2:3,q8:3,q9:3,q10:3,q9r:3,
+ t3:4,q11:4,q12:4,q13:4, q14:5,q15:5,q16:5,q14b:5,q14r:5,q15r:5,
+ t4:6,q17:6,q18:6,q19:6,q20:6, t5:7,q21:7,q22:7, q23:8,q24:8, result:8};
+
+var STEPS=[
+ {id:"intro", kind:"intro"},
+
+ {id:"q1", kind:"single", key:"perfil", eyebrow:"Quem é você",
+  q:"Qual opção descreve melhor a sua relação com cavalos hoje?",
+  help:"Você pode ter mais de um papel. Escolha o principal.",
+  options:[
+   ["dono","Tenho ou cuido do meu cavalo"],
+   ["haras","Crio ou respondo por um haras"],
+   ["gestor","Administro um plantel"],
+   ["tratador","Trabalho no dia a dia dos animais"],
+   ["vet","Sou veterinário(a)"],
+   ["lab","Laboratório ou prestador de serviço"],
+   ["transporte","Transporto equinos"],
+   ["evento","Organizo eventos ou leilões"],
+   ["entidade","Associação ou entidade"],
+   ["outro","Outro"]]},
+
+ {id:"q2", kind:"chips", key:"escala", eyebrow:"Quem é você",
+  q:"Com quantos cavalos você lida de perto hoje?",
+  options:[["1","1"],["2-5","2 a 5"],["6-20","6 a 20"],["21-50","21 a 50"],["50+","Mais de 50"]]},
+
+ {id:"q3", kind:"uf", key:"uf", eyebrow:"Quem é você", optional:true,
+  q:"Em que estado fica a maior parte da sua atividade?",
+  help:"Opcional. Ajuda a entender diferenças por região."},
+
+ {id:"q4", kind:"multi", key:"finalidade", eyebrow:"Quem é você",
+  q:"O que mais tem a ver com a sua atividade?",
+  help:"Pode marcar mais de uma.",
+  options:[
+   ["lazer","Lazer e passeio"],["esporte","Esporte e competição"],
+   ["criacao","Criação e reprodução"],["trabalho","Trabalho e lida de campo"],
+   ["comercio","Compra e venda"],["servico","Serviço a terceiros"]]},
+
+ {id:"t1", kind:"transition", mark:"2", title:"A sua rotina",
+  sub:"Agora, só sobre como as coisas realmente acontecem no seu dia a dia."},
+
+ {id:"q5", kind:"multi", key:"acompanha", eyebrow:"A sua rotina",
+  q:"Como você acompanha o que cada cavalo precisa no dia a dia?",
+  help:"Vacinas, exames, cascos, alimentação, treino. Pode marcar mais de uma.",
+  options:[
+   ["memoria","De cabeça, pela memória"],["papel","Caderno ou papel"],
+   ["planilha","Planilha"],["whatsapp","WhatsApp (comigo ou em grupo)"],
+   ["app","Um app ou sistema"],["outrapessoa","Outra pessoa cuida disso"]]},
+
+ {id:"q6", kind:"single", key:"servico", eyebrow:"A sua rotina",
+  q:"Quando precisa de um serviço, como costuma resolver?",
+  help:"Veterinário, transporte, ferrador, exame.",
+  options:[
+   ["contatos","Tenho os contatos salvos ou peço indicação"],
+   ["nahora","Procuro na hora, quando preciso"],
+   ["mesmo","Chamo sempre o mesmo prestador"],
+   ["depende","Depende de outra pessoa resolver"]]},
+
+ {id:"q7", kind:"text", key:"rotina_pesada", eyebrow:"A sua rotina", optional:true,
+  q:"Tem alguma parte da rotina que sempre toma mais tempo do que deveria?",
+  help:"Se tiver, conte qual. Se não, pode seguir.",
+  placeholder:"Escreva à vontade, ou deixe em branco…"},
+
+ {id:"t2", kind:"transition", mark:"3", title:"Uma situação concreta",
+  sub:"Vamos lembrar de algo real e recente. Nada de hipótese."},
+
+ {id:"q8", kind:"single", key:"situacao", eyebrow:"Uma situação concreta",
+  q:"Nos últimos meses, você precisou organizar alguma destas situações?",
+  options:[
+   ["atendimento","Um atendimento veterinário ou exame"],
+   ["compravenda","Uma compra ou venda"],
+   ["reproducao","Algo de reprodução"],
+   ["viagem","Uma viagem ou transporte de cavalo"],
+   ["mudanca","Mudança de local ou hospedagem"],
+   ["evento","Participar de um evento, prova ou leilão"],
+   ["nada","Nada disso recentemente"]]},
+
+ {id:"q9", kind:"text", key:"relato", eyebrow:"Uma situação concreta",
+  when:function(a){return a.situacao&&a.situacao!=="nada"},
+  q:"Conte, do começo ao fim, o que precisou ser feito nessa situação.",
+  help:"Pode ser do jeito que vier à cabeça.",
+  placeholder:"Como foi, na prática…"},
+
+ {id:"q10", kind:"single", key:"gatilho", eyebrow:"Uma situação concreta",
+  when:function(a){return a.situacao&&a.situacao!=="nada"},
+  q:"Como essa situação começou — o que disparou?",
+  options:[
+   ["data","Uma data já marcada"],["vender","A decisão de vender"],
+   ["saude","Um problema de saúde"],["convite","Um convite ou inscrição"],
+   ["oportunidade","Uma oportunidade que apareceu"],["outro","Outro motivo"]]},
+
+ {id:"q9r", kind:"text", key:"relato", eyebrow:"A sua rotina",
+  when:function(a){return a.situacao==="nada"},
+  q:"Conte uma situação recente da sua rotina que deu mais trabalho do que devia.",
+  help:"Qualquer coisa que tenha te tomado tempo ou cabeça.",
+  placeholder:"O que aconteceu…"},
+
+ {id:"t3", kind:"transition", mark:"4", title:"Um pouco mais a fundo",
+  sub:"Sobre o que você acabou de contar."},
+
+ {id:"q11", kind:"multi", key:"pessoas", eyebrow:"Mais a fundo",
+  when:function(a){return a.situacao&&a.situacao!=="nada"},
+  q:"Quem participou para isso dar certo?",
+  help:"Pode marcar mais de uma.",
+  options:[
+   ["eu","Só eu"],["familia","Família ou sócio"],["funcionario","Funcionário ou tratador"],
+   ["vet","Veterinário"],["transporte","Transportador"],["lab","Laboratório"],
+   ["organizador","Organizador do evento"],["despachante","Alguém que resolve documento"]]},
+
+ {id:"q12", kind:"single", key:"circulou", eyebrow:"Mais a fundo",
+  when:function(a){return a.situacao&&a.situacao!=="nada"},
+  q:"Como as informações circularam entre essas pessoas?",
+  options:[
+   ["whatsapp","Por WhatsApp"],["ligacao","Por ligação"],
+   ["papel","Papel ou foto de documento"],["pessoalmente","Pessoalmente"],
+   ["cadaum","Cada um do seu jeito"]]},
+
+ {id:"q13", kind:"single", key:"saiu", eyebrow:"Mais a fundo",
+  when:function(a){return a.situacao&&a.situacao!=="nada"},
+  q:"Algo saiu diferente do planejado?",
+  options:[
+   ["bem","Correu tudo bem"],["atrasou","Atrasou"],
+   ["faltou","Faltou um documento ou exame"],["custou","Custou mais que o previsto"],
+   ["prazo","Quase perdi a data ou o prazo"],["refazer","Tive que refazer algo"]]},
+
+ {id:"q14", kind:"text", key:"trabalho", eyebrow:"Mais a fundo",
+  when:function(a){return a.situacao&&a.situacao!=="nada" && a.saiu && a.saiu!=="bem"},
+  q:"O que deu mais trabalho nessa situação?",
+  placeholder:"O ponto que mais pesou…"},
+
+ {id:"q15", kind:"multi", key:"custo", eyebrow:"Esforço e custo",
+  when:function(a){return a.situacao&&a.situacao!=="nada" && a.saiu && a.saiu!=="bem"},
+  q:"Isso teve algum custo a mais?",
+  help:"Pode marcar mais de uma.",
+  options:[
+   ["refiz","Perdi tempo refazendo"],["urgencia","Paguei a mais, na urgência"],
+   ["oportunidade","Perdi uma data ou oportunidade"],["desgaste","Desgaste e estresse"],
+   ["dependi","Dependi de uma pessoa específica"],["semcusto","Não houve custo a mais"]]},
+
+ {id:"q16", kind:"chips", key:"tempo", eyebrow:"Esforço e custo", optional:true,
+  when:function(a){return a.situacao&&a.situacao!=="nada" && a.saiu && a.saiu!=="bem"},
+  q:"Quanto tempo isso tomou além do esperado?",
+  help:"Só uma estimativa.",
+  options:[["horas","Algumas horas"],["dia","Um dia"],["dias","Vários dias"],["nsei","Não sei dizer"]]},
+
+ {id:"q14b", kind:"text", key:"funcionou", eyebrow:"O que funcionou",
+  when:function(a){return a.situacao&&a.situacao!=="nada" && a.saiu==="bem"},
+  q:"O que fez dar certo? O que você já tem organizado que ajudou?",
+  placeholder:"O que funcionou bem…"},
+
+ {id:"q14r", kind:"text", key:"trabalho", eyebrow:"Mais a fundo",
+  when:function(a){return a.situacao==="nada"},
+  q:"O que mais dá trabalho nessa parte da rotina?",
+  placeholder:"O ponto que mais pesa…"},
+
+ {id:"q15r", kind:"multi", key:"custo", eyebrow:"Esforço e custo",
+  when:function(a){return a.situacao==="nada"},
+  q:"Isso te custa alguma coisa?",
+  help:"Pode marcar mais de uma.",
+  options:[
+   ["refiz","Tempo refazendo"],["urgencia","Dinheiro, às vezes na urgência"],
+   ["oportunidade","Oportunidades perdidas"],["desgaste","Desgaste e estresse"],
+   ["dependi","Depender de uma pessoa"],["semcusto","Não vejo custo real"]]},
+
+ {id:"t4", kind:"transition", mark:"5", title:"Como você resolve hoje",
+  sub:"O que já existe, e o que você já tentou."},
+
+ {id:"q17", kind:"single", key:"tentou", eyebrow:"Como você resolve",
+  q:"Você já tentou mudar ou melhorar a forma de lidar com isso?",
+  options:[
+   ["mudei","Sim, mudei algo"],["naovingou","Tentei, mas não vingou"],["nunca","Nunca tentei"]]},
+
+ {id:"q18", kind:"text", key:"tentou_oque", eyebrow:"Como você resolve", optional:true,
+  when:function(a){return a.tentou && a.tentou!=="nunca"},
+  q:"O que você tentou, e o que aconteceu?",
+  placeholder:"Conte rapidamente…"},
+
+ {id:"q19", kind:"single", key:"gastou", eyebrow:"Como você resolve",
+  q:"Você já gastou dinheiro para resolver algo assim?",
+  help:"Serviço, pessoa, sistema, despachante.",
+  options:[
+   ["recorrente","Sim, pago de forma recorrente"],["umavez","Sim, paguei uma vez"],
+   ["pensei","Não, mas já pensei em pagar"],["nao","Não"]]},
+
+ {id:"q20", kind:"text", key:"gastou_oque", eyebrow:"Como você resolve", optional:true,
+  when:function(a){return a.gastou==="recorrente"||a.gastou==="umavez"},
+  q:"O que você contratou ou comprou — e resolveu?",
+  placeholder:"O que era, e se valeu…"},
+
+ {id:"t5", kind:"transition", mark:"6", title:"O que mais importa",
+  sub:"Para fechar, da sua cabeça."},
+
+ {id:"q21", kind:"text", key:"prioridade", eyebrow:"O que mais importa",
+  q:"Se você pudesse resolver de vez UMA coisa da sua rotina com os cavalos, qual seria?",
+  help:"Sem lista de opções. O que vier primeiro.",
+  placeholder:"A coisa que você resolveria de vez…"},
+
+ {id:"q22", kind:"text", key:"prioridade_porque", eyebrow:"O que mais importa", optional:true,
+  q:"Por que essa, e não outra?",
+  placeholder:"Opcional…"},
+
+ {id:"q23", kind:"text", key:"aberto", eyebrow:"Para terminar", optional:true,
+  q:"Tem algo importante que eu não perguntei e que você gostaria de dizer?",
+  placeholder:"O espaço é seu. Pode deixar em branco."},
+
+ {id:"q24", kind:"contact", key:"contato", eyebrow:"Para terminar",
+  q:"Topa uma conversa rápida depois, para eu entender melhor?",
+  help:"Totalmente opcional e separado da pesquisa. Serve só para marcar uma conversa."},
+
+ {id:"result", kind:"result"}
+];
+
+var LAB={
+ perfil:{dono:"Dono ou cuidador",haras:"Haras",gestor:"Gestor de plantel",tratador:"Tratador",vet:"Veterinário(a)",lab:"Laboratório/prestador",transporte:"Transportador",evento:"Organizador de eventos",entidade:"Associação",outro:"Atividade equestre"},
+ finalidade:{lazer:"lazer",esporte:"esporte",criacao:"criação",trabalho:"trabalho de campo",comercio:"compra e venda",servico:"serviço a terceiros"},
+ acompanha:{memoria:"memória",papel:"papel",planilha:"planilha",whatsapp:"WhatsApp",app:"um app",outrapessoa:"outra pessoa"},
+ servico:{contatos:"usa contatos salvos ou indicação",nahora:"procura na hora",mesmo:"chama sempre o mesmo prestador",depende:"depende de outra pessoa"},
+ pessoas:{eu:"você",familia:"família/sócio",funcionario:"funcionário",vet:"veterinário",transporte:"transportador",lab:"laboratório",organizador:"organizador",despachante:"quem resolve documento"},
+ circulou:{whatsapp:"por WhatsApp",ligacao:"por ligação",papel:"por papel e foto",pessoalmente:"pessoalmente",cadaum:"cada um do seu jeito"},
+ custo:{refiz:"tempo refazendo",urgencia:"gasto na urgência",oportunidade:"oportunidade perdida",desgaste:"desgaste",dependi:"depender de alguém",semcusto:null},
+ tentou:{mudei:"já mudou algo",naovingou:"tentou e não vingou",nunca:"ainda não tentou mudar"},
+ gastou:{recorrente:"já paga de forma recorrente por isso",umavez:"já pagou uma vez por isso",pensei:"já pensou em pagar",nao:"ainda não gastou com isso"}
+};
+
+/* estado + persistência demonstrativa (só nesta sessão do navegador) */
+var state={answers:{}, id:"intro"};
+try{var saved=sessionStorage.getItem("retrato-equestre");
+  if(saved){var p=JSON.parse(saved); state.answers=p.answers||{}; state.id=p.id||"intro";}}catch(e){}
+function persist(){try{sessionStorage.setItem("retrato-equestre",JSON.stringify(state))}catch(e){}}
+
+/* ---------- Camada de envio (Formspree) — uma submissão por participante ---------- */
+var FORMSPREE_ENDPOINT=(window.RETRATO_CONFIG&&window.RETRATO_CONFIG.formspree)||"";
+var QVERSION="etapa4-v1";
+var submitting=false;
+function optLabel(step,v){var o=step.options||[];for(var i=0;i<o.length;i++)if(o[i][0]===v)return o[i][1];return v;}
+function readableAnswer(step){
+ var a=state.answers[step.key];
+ if(a===undefined||a===null||a==="")return "";
+ if(step.kind==="text")return String(a).trim();
+ if(step.kind==="uf")return a;
+ if(step.kind==="multi")return (Array.isArray(a)?a:[]).map(function(v){return optLabel(step,v)}).join("; ");
+ if(step.kind==="single"||step.kind==="chips")return optLabel(step,a);
+ return "";
+}
+function buildPayload(){
+ var a=state.answers;
+ if(!a._id)a._id="RE-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+ var when=new Date().toISOString();
+ var fins=mapLabels(LAB.finalidade,a.finalidade);
+ var f={};
+ f["_subject"]="[Retrato Equestre] Nova participação — "+(LAB.perfil[a.perfil]||"participante")+" — "+when.slice(0,10);
+ f["_gotcha"]="";
+ f["Identificador"]=a._id;
+ f["Data"]=when;
+ f["Versao do questionario"]=QVERSION;
+ f["Perfil"]=LAB.perfil[a.perfil]||"";
+ f["Escala (cavalos)"]=a.escala||"";
+ f["Estado"]=a.uf||"";
+ f["Tipo de atividade"]=fins.join(", ");
+ f["Caminho"]=(a.situacao==="nada")?"rotina (sem movimentacao recente)":"episodio real";
+ STEPS.forEach(function(s){
+  if(["single","multi","chips","text","uf"].indexOf(s.kind)<0)return;
+  var v=readableAnswer(s); if(v==="")return;
+  f[s.id.toUpperCase()+" — "+s.q]=v;
+ });
+ var c=a.contato;
+ if(c&&c.quer==="sim"){ f["Contato autorizado"]="Sim"; if(c.nome)f["Nome"]=c.nome; if(c.contato)f["Contato (e-mail/telefone)"]=c.contato; }
+ else { f["Contato autorizado"]="Nao"; }
+ var clean=JSON.parse(JSON.stringify(a));
+ if(!(c&&c.quer==="sim"))delete clean.contato;
+ f["JSON consolidado"]=JSON.stringify(clean);
+ return f;
+}
+function runSubmit(host){
+ function paint(k){
+  clear(host);
+  if(k==="config"){host.appendChild(el('<div class="ss ss-info">Modo de demonstração — suas respostas não são enviadas. Para receber participações por e-mail, configure o Formspree (veja o README do site).</div>'));return;}
+  if(k==="sending"){host.appendChild(el('<div class="ss ss-info">Registrando sua participação…</div>'));return;}
+  if(k==="done"){host.appendChild(el('<div class="ss ss-done">Sua participação foi registrada. Obrigado por compartilhar.</div>'));return;}
+  host.appendChild(el('<div class="ss ss-err">Não foi possível registrar agora — suas respostas estão salvas.</div>'));
+  var b=el('<button class="btn btn-outline" style="margin-top:.6rem">Tentar novamente</button>'); b.onclick=function(){submitting=false; runSubmit(host);}; host.appendChild(b);
+ }
+ if(state.submitted){paint("done");return;}
+ if(!FORMSPREE_ENDPOINT){paint("config");return;}
+ if(submitting)return;
+ submitting=true; paint("sending");
+ fetch(FORMSPREE_ENDPOINT,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify(buildPayload())})
+  .then(function(r){ if(r.ok)return r.json().catch(function(){return{}}); throw new Error("http "+r.status); })
+  .then(function(){ state.submitted=true; persist(); submitting=false; paint("done"); })
+  .catch(function(){ submitting=false; paint("error"); });
+}
+
+function active(){return STEPS.filter(function(s){return !s.when||s.when(state.answers)})}
+function stepById(id){for(var i=0;i<STEPS.length;i++)if(STEPS[i].id===id)return STEPS[i];return null}
+function idx(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return i;return 0}
+
+function go(dir){
+ var list=active(); var i=idx(list,state.id);
+ var ni=Math.min(list.length-1,Math.max(0,i+dir));
+ state.id=list[ni].id; persist(); render();
+ window.scrollTo({top:0,behavior:"auto"});
+}
+
+function answered(step){
+ var a=state.answers[step.key];
+ if(step.optional)return true;
+ if(step.kind==="multi")return Array.isArray(a)&&a.length>0;
+ if(step.kind==="text")return typeof a==="string"&&a.trim().length>0;
+ if(step.kind==="contact")return a&&a.quer!==undefined;
+ return a!==undefined&&a!==null&&a!=="";
+}
+
+function hasValue(step){var a=state.answers[step.key];
+ if(step.kind==="multi")return Array.isArray(a)&&a.length>0;
+ if(step.kind==="text")return typeof a==="string"&&a.trim().length>0;
+ if(step.kind==="contact")return a&&a.quer!==undefined;
+ return a!==undefined&&a!==null&&a!=="";}
+var CHK='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 6.5 L4.8 9 L10 3"/></svg>';
+function el(html){var d=document.createElement("div"); d.innerHTML=html.trim(); return d.firstChild}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function cm(){return '<span class="cm cm-tl"></span><span class="cm cm-tr"></span><span class="cm cm-bl"></span><span class="cm cm-br"></span>'}
+function wordmark(){return '<div class="wordmark"><span class="wm-name">AgrOr7</span><span class="wm-tag">Solutions for Agribusiness</span></div>'}
+function focusMain(){var h=document.querySelector("#stage [data-focus]"); if(h){try{h.focus({preventScroll:true})}catch(e){h.focus()}}}
+
+/* ---------- Render ---------- */
+function render(){
+ var step=stepById(state.id);
+ var stage=document.getElementById("stage");
+ var rail=document.getElementById("rail");
+ var mom=MOM[step.id]||0;
+ if(step.kind==="intro"){rail.hidden=true;}
+ else{rail.hidden=false; document.getElementById("railfill").style.width=(mom/8*100)+"%";
+  rail.setAttribute("aria-valuenow",String(mom));}
+
+ if(step.kind==="intro"){stage.className="stage top"; renderIntro(stage); return focusMain();}
+ stage.className="stage center";
+ if(step.kind==="transition")renderTransition(stage,step,mom);
+ else if(step.kind==="result")renderResult(stage);
+ else renderQuestion(stage,step,mom);
+ focusMain();
+}
+
+function renderIntro(stage){
+ clear(stage);
+ var root=el('<div class="landing"></div>');
+ var hero=el('<section class="hero"></section>');
+ hero.innerHTML='<div class="hero-media"><img src="hero-qm.jpg" alt="Retrato de um cavalo alazão de porte forte em um campo, com luz natural"></div>'
+  +'<div class="hero-panel anim-rise">'
+  +'<img class="hero-crest" src="logo-mark.png" alt="AgrOr7" width="150" height="116">'
+  +'<p class="hero-eyebrow">Uma pesquisa com quem vive o setor</p>'
+  +'<h1 class="hero-title" data-focus tabindex="-1">Quem vive o universo equestre tem muito a contar.</h1>'
+  +'<p class="hero-sub">Queremos conhecer a realidade de quem faz parte desse universo: como é a sua rotina, o que funciona bem, o que exige mais esforço e o que poderia ser diferente.</p>'
+  +'<p class="hero-note">Uma conversa sobre a sua experiência. Sem respostas certas ou erradas.</p>'
+  +'<button class="btn btn-primary btn-lg hero-cta" id="start">Começar minha experiência</button>'
+  +'<ul class="facts"><li class="fact">6 a 9 minutos</li><li class="fact">Perguntas adaptadas a você</li><li class="fact">Participação voluntária</li><li class="fact">Uma síntese pessoal ao final</li></ul>'
+  +'</div>'
+  +'<div class="scrollcue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg><span>Como funciona</span></div>';
+ root.appendChild(hero);
+ var how=el('<section class="how"></section>');
+ var col=el('<div class="col"></div>');
+ col.innerHTML='<p class="sec-kicker">Como funciona</p>'
+  +'<div class="steps">'
+  +'<div class="step-row"><div class="step-num">01</div><div><p class="step-ttl">Sua realidade</p><p class="step-txt">Sua relação com os cavalos e o tipo de atividade que você toca.</p></div></div>'
+  +'<div class="step-row"><div class="step-num">02</div><div><p class="step-ttl">Sua experiência</p><p class="step-txt">Situações reais recentes e como você costuma resolvê-las.</p></div></div>'
+  +'<div class="step-row"><div class="step-num">03</div><div><p class="step-ttl">Seu retrato</p><p class="step-txt">Uma síntese organizada do que você compartilhou — só sua.</p></div></div>'
+  +'</div>'
+  +'<details class="panel"><summary>Privacidade e como usamos suas respostas</summary><ul>'
+  +'<li>Só perguntamos o necessário. Nada de CPF, documentos ou dados de saúde dos animais.</li>'
+  +'<li>Participar é uma coisa; deixar contato para uma conversa depois é outra, separada e opcional.</li>'
+  +'<li>Análise sempre agregada e anônima. Nunca vendemos respostas.</li>'
+  +'<li><strong>Neste protótipo, suas respostas ficam só no seu navegador</strong> — não vão para nenhum servidor. É uma demonstração.</li>'
+  +'</ul></details>'
+  +'<div class="wordmark"><span class="wm-name">AgrOr7</span><span class="wm-tag">Solutions for Agribusiness</span></div>';
+ how.appendChild(col);
+ root.appendChild(how);
+ stage.appendChild(root);
+ var s=document.getElementById("start"); if(s)s.onclick=function(){go(1)};
+}
+
+function renderTransition(stage,step,mom){
+ clear(stage);
+ var col=el('<div class="col"></div>');
+ var sheet=el('<section class="sheet anim-rise"></section>');
+ sheet.innerHTML=cm();
+ sheet.appendChild(el('<div class="tr-dot">'+step.mark+'</div>'));
+ sheet.appendChild(el('<p class="eyebrow">Momento '+mom+' de 8</p>'));
+ sheet.appendChild(el('<h2 class="tr-ttl" data-focus tabindex="-1">'+step.title+'</h2>'));
+ sheet.appendChild(el('<p class="help">'+step.sub+'</p>'));
+ var acts=el('<div class="actions"></div>');
+ var back=el('<button class="btn btn-ghost">Voltar</button>'); back.onclick=function(){go(-1)};
+ var next=el('<button class="btn btn-primary">Continuar</button>'); next.onclick=function(){go(1)};
+ acts.appendChild(back); acts.appendChild(el('<span class="spacer"></span>')); acts.appendChild(next);
+ sheet.appendChild(acts);
+ col.appendChild(sheet); stage.appendChild(col);
+}
+
+function renderQuestion(stage,step,mom){
+ clear(stage);
+ var a=state.answers[step.key];
+ var col=el('<div class="col"></div>');
+ var sheet=el('<section class="sheet anim-rise"></section>');
+ sheet.innerHTML=cm();
+ var head=el('<div class="sheet-head"></div>');
+ head.appendChild(el('<p class="eyebrow">'+step.eyebrow+'</p>'));
+ head.appendChild(el('<span class="count">'+mom+' de 8</span>'));
+ sheet.appendChild(head);
+ sheet.appendChild(el('<h2 class="q" data-focus tabindex="-1">'+step.q+'</h2>'));
+ if(step.help)sheet.appendChild(el('<p class="help">'+step.help+'</p>'));
+
+ var next, helper, skip;
+ function updateNext(){
+  if(step.optional){
+   var hv=hasValue(step);
+   if(skip)skip.hidden=hv;
+   if(next){next.hidden=!hv; next.disabled=false;}
+   if(helper)helper.textContent="";
+   return;
+  }
+  var ok=answered(step);
+  if(next){next.hidden=false; next.disabled=!ok;}
+  if(helper)helper.textContent= ok?"":(step.kind==="text"?"Escreva uma resposta para continuar.":"Selecione uma opção para continuar.");
+ }
+
+ if(step.kind==="single"||step.kind==="multi"){
+  var multi=step.kind==="multi";
+  var wrap=el('<div class="options" role="group" aria-label="Opções"></div>');
+  step.options.forEach(function(o){
+   var sel=multi?(Array.isArray(a)&&a.indexOf(o[0])>=0):a===o[0];
+   var b=el('<button class="opt'+(multi?' multi':'')+'" aria-pressed="'+(sel?'true':'false')+'"><span class="tick">'+CHK+'</span><span>'+o[1]+'</span></button>');
+   b.onclick=function(){
+    if(multi){
+     var arr=Array.isArray(state.answers[step.key])?state.answers[step.key].slice():[];
+     var k=arr.indexOf(o[0]); if(k>=0)arr.splice(k,1); else arr.push(o[0]);
+     state.answers[step.key]=arr;
+     b.setAttribute("aria-pressed", arr.indexOf(o[0])>=0?"true":"false");
+    }else{
+     state.answers[step.key]=o[0];
+     wrap.querySelectorAll(".opt").forEach(function(x){x.setAttribute("aria-pressed","false")});
+     b.setAttribute("aria-pressed","true");
+    }
+    persist(); updateNext();
+   };
+   wrap.appendChild(b);
+  });
+  sheet.appendChild(wrap);
+ }
+ else if(step.kind==="chips"){
+  var row=el('<div class="chips" role="group" aria-label="Opções"></div>');
+  step.options.forEach(function(o){
+   var sel=a===o[0];
+   var c=el('<button class="chip" aria-pressed="'+(sel?'true':'false')+'">'+o[1]+'</button>');
+   c.onclick=function(){
+    state.answers[step.key]=o[0];
+    row.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    c.setAttribute("aria-pressed","true"); persist(); updateNext();
+   };
+   row.appendChild(c);
+  });
+  sheet.appendChild(row);
+ }
+ else if(step.kind==="uf"){
+  var sel=el('<select aria-label="Estado"><option value="">Selecione o estado…</option></select>');
+  UFS.forEach(function(u){var op=document.createElement("option"); op.value=u; op.textContent=u; if(a===u)op.selected=true; sel.appendChild(op)});
+  sel.onchange=function(){state.answers[step.key]=sel.value; persist(); updateNext()};
+  sheet.appendChild(sel);
+ }
+ else if(step.kind==="text"){
+  var ta=el('<textarea aria-label="Sua resposta"></textarea>');
+  ta.placeholder=step.placeholder||""; ta.value=typeof a==="string"?a:"";
+  ta.oninput=function(){state.answers[step.key]=ta.value; persist(); updateNext()};
+  sheet.appendChild(ta);
+ }
+ else if(step.kind==="contact"){
+  var box=el('<div class="options" role="group" aria-label="Opções"></div>');
+  var cur=(a&&a.quer)||"";
+  [["sim","Sim, pode me chamar"],["nao","Agora não, obrigado"]].forEach(function(o){
+   var b=el('<button class="opt" aria-pressed="'+(cur===o[0]?'true':'false')+'"><span class="tick">'+CHK+'</span><span>'+o[1]+'</span></button>');
+   b.onclick=function(){var v=state.answers[step.key]||{}; v.quer=o[0]; state.answers[step.key]=v; persist(); render();};
+   box.appendChild(b);
+  });
+  sheet.appendChild(box);
+  if(cur==="sim"){
+   var fields=el('<div style="margin-top:.7rem; display:flex; flex-direction:column; gap:.55rem"></div>');
+   var nm=el('<input class="fld" type="text" autocomplete="name" aria-label="Nome (opcional)" placeholder="Nome (opcional)">');
+   var ct=el('<input class="fld" type="text" inputmode="email" autocomplete="email" aria-label="E-mail ou telefone (opcional)" placeholder="E-mail ou telefone (opcional)">');
+   var v=state.answers[step.key]||{}; nm.value=v.nome||""; ct.value=v.contato||"";
+   nm.oninput=function(){var x=state.answers[step.key]||{}; x.nome=nm.value; state.answers[step.key]=x; persist()};
+   ct.oninput=function(){var x=state.answers[step.key]||{}; x.contato=ct.value; state.answers[step.key]=x; persist()};
+   fields.appendChild(nm); fields.appendChild(ct);
+   fields.appendChild(el('<p class="mini">Opcional. Guardado à parte das respostas, só para marcar a conversa.</p>'));
+   sheet.appendChild(fields);
+  }
+ }
+
+ var last=step.id==="q24";
+ var acts=el('<div class="actions"></div>');
+ var back=el('<button class="btn btn-ghost">Voltar</button>'); back.onclick=function(){go(-1)};
+ acts.appendChild(back); acts.appendChild(el('<span class="spacer"></span>'));
+ if(step.optional){skip=el('<button class="btn btn-ghost">Pular</button>'); skip.onclick=function(){go(1)}; acts.appendChild(skip);}
+ next=el('<button class="btn btn-primary">'+(last?"Ver meu retrato":"Continuar")+'</button>');
+ next.onclick=function(){if(last){state.answers._done=true; state.answers._at=new Date().toISOString();} go(1)};
+ acts.appendChild(next);
+ sheet.appendChild(acts);
+ helper=el('<p class="helper" aria-live="polite"></p>'); sheet.appendChild(helper);
+ updateNext();
+ col.appendChild(sheet); stage.appendChild(col);
+}
+
+/* ---------- Retrato ---------- */
+function list2(items){items=items.filter(Boolean); if(items.length<=1)return items.join(""); if(items.length===2)return items.join(" e "); return items.slice(0,-1).join(", ")+" e "+items[items.length-1]}
+function mapLabels(dic,arr){if(!Array.isArray(arr))return []; return arr.map(function(k){return dic[k]}).filter(Boolean)}
+
+function retratoData(a){
+ var R={};
+ R.perfil=LAB.perfil[a.perfil]||"Atividade equestre";
+ var ctx=[];
+ if(a.escala)ctx.push(a.escala==="1"?"1 cavalo":a.escala.replace("-"," a ").replace("+"," ou mais")+" cavalos");
+ var fins=mapLabels(LAB.finalidade,a.finalidade); if(fins.length)ctx.push(list2(fins));
+ if(a.uf)ctx.push("em "+a.uf);
+ R.ctx=ctx;
+ var org=[];
+ var acc=mapLabels(LAB.acompanha,a.acompanha);
+ if(acc.length)org.push("Você acompanha os animais por "+list2(acc)+".");
+ if(a.servico&&LAB.servico[a.servico])org.push("Para serviços, "+LAB.servico[a.servico]+".");
+ R.org=org;
+ R.pains=[];
+ if(a.rotina_pesada&&a.rotina_pesada.trim())R.pains.push(a.rotina_pesada.trim());
+ if(a.trabalho&&a.trabalho.trim())R.pains.push(a.trabalho.trim());
+ R.custos=mapLabels(LAB.custo,a.custo);
+ R.funcionou=(a.funcionou&&a.funcionou.trim())?a.funcionou.trim():"";
+ var lida=[];
+ var ppl=mapLabels(LAB.pessoas,a.pessoas);
+ if(ppl.length)lida.push("Nessa situação participaram "+list2(ppl)+(a.circulou&&LAB.circulou[a.circulou]?", trocando informação "+LAB.circulou[a.circulou]:"")+".");
+ if(a.tentou&&LAB.tentou[a.tentou])lida.push("Sobre melhorar, você "+LAB.tentou[a.tentou]+".");
+ if(a.gastou&&LAB.gastou[a.gastou])lida.push("Você "+LAB.gastou[a.gastou]+".");
+ R.lida=lida;
+ R.prioridade=(a.prioridade&&a.prioridade.trim())?a.prioridade.trim():"";
+ R.prioridade_porque=(a.prioridade_porque&&a.prioridade_porque.trim())?a.prioridade_porque.trim():"";
+ return R;
+}
+
+function renderResult(stage){
+ clear(stage);
+ var a=state.answers, R=retratoData(a);
+ var col=el('<div class="col retrato"></div>');
+ var sheet=el('<section class="sheet anim-rise"></section>');
+ sheet.innerHTML=cm();
+ sheet.appendChild(el('<img class="r-crest" src="logo-mark.png" alt="AgrOr7" width="104" height="80">'));
+ sheet.appendChild(el('<p class="rkicker">Retrato da sua atividade</p>'));
+ sheet.appendChild(el('<h1 data-focus tabindex="-1">Isto é o que você compartilhou.</h1>'));
+ sheet.appendChild(el('<p class="sub">Montado só com as suas respostas. Nada aqui é avaliação ou nota.</p>'));
+ var statusHost=el('<div class="submit-status" aria-live="polite"></div>'); sheet.appendChild(statusHost); runSubmit(statusHost);
+
+ sheet.appendChild(block("Seu perfil","<p class='rtext'>"+esc(R.perfil)+(R.ctx.length?" — "+esc(R.ctx.join(", ")):"")+".</p>"));
+ if(R.org.length)sheet.appendChild(block("Como você se organiza hoje","<p class='rtext'>"+esc(R.org.join(" "))+"</p>"));
+
+ var painHtml="";
+ if(R.pains.length)painHtml+="<p class='rtext'>Você mesmo apontou: "+R.pains.map(function(p){return '“'+esc(p)+'”'}).join("; ")+".</p>";
+ if(R.custos.length)painHtml+="<div class='rtags'>"+R.custos.map(function(c){return "<span class='rtag'>"+esc(c)+"</span>"}).join("")+"</div>";
+ if(!painHtml && R.funcionou)painHtml="<p class='rtext'>Dessa vez correu bem. O que ajudou: “"+esc(R.funcionou)+"”.</p>";
+ if(painHtml)sheet.appendChild(block(R.pains.length||R.custos.length?"O que você apontou como trabalhoso":"O que funcionou",painHtml));
+ else sheet.appendChild(block("O que você apontou como trabalhoso","<p class='rtext'>Você não quis detalhar uma dificuldade aqui — e tudo bem.</p>"));
+
+ if(R.lida.length)sheet.appendChild(block("Como você lida com isso","<p class='rtext'>"+esc(R.lida.join(" "))+"</p>"));
+
+ if(R.prioridade){
+  var pq=R.prioridade_porque?"<p class='rtext' style='margin-top:.6rem'>Por quê: "+esc(R.prioridade_porque)+"</p>":"";
+  sheet.appendChild(block("O que você colocou como mais importante","<p class='rquote'>“"+esc(R.prioridade)+"”</p>"+pq));
+ }
+
+ var conv=(a.contato&&a.contato.quer==="sim")?"Você topou uma conversa — obrigado, vamos combinar.":"";
+ sheet.appendChild(el('<p class="r-foot">Obrigado por compartilhar a sua realidade. '+conv+'</p>'));
+ sheet.appendChild(el(wordmark()));
+ col.appendChild(sheet);
+
+ var acts=el('<div class="actions"></div>');
+ var rback=el('<button class="btn btn-ghost">Voltar</button>'); rback.onclick=function(){go(-1)};
+ var copy=el('<button class="btn btn-outline">Copiar meu retrato</button>');
+ var restart=el('<button class="btn btn-ghost">Recomeçar</button>');
+ acts.appendChild(rback); acts.appendChild(el('<span class="spacer"></span>')); acts.appendChild(copy); acts.appendChild(restart);
+ col.appendChild(acts);
+ var note=el('<p class="mini" style="text-align:center">O texto fica na sua área de transferência para você colar onde quiser.</p>'); col.appendChild(note);
+
+ var seeWrap=el('<div style="text-align:center; margin-top:.4rem"></div>');
+ var see=el('<button class="link">Ver meus dados (JSON)</button>'); seeWrap.appendChild(see); col.appendChild(seeWrap);
+ var dumpHost=el('<div></div>'); col.appendChild(dumpHost);
+
+ copy.onclick=function(){
+  var txt=retratoText(R,a);
+  try{navigator.clipboard.writeText(txt).then(function(){copy.textContent="Copiado"},function(){fallbackCopy(dumpHost,txt)});}
+  catch(e){fallbackCopy(dumpHost,txt);}
+ };
+ see.onclick=function(){
+  if(dumpHost.firstChild){clear(dumpHost); return;}
+  var pre=el('<pre class="dump"></pre>'); pre.textContent=JSON.stringify(JSON.parse(JSON.stringify(a)),null,2);
+  dumpHost.appendChild(pre);
+ };
+ restart.onclick=function(){state.answers={}; state.id="intro"; persist(); render(); window.scrollTo({top:0})};
+ stage.appendChild(col);
+}
+function block(label,html){return el('<div class="rblock"><p class="rlabel">'+label+'</p>'+html+'</div>')}
+function retratoText(R,a){
+ var L=["RETRATO DA MINHA ATIVIDADE — AgrOr7",""];
+ L.push("Perfil: "+R.perfil+(R.ctx.length?" ("+R.ctx.join(", ")+")":""));
+ if(R.org.length)L.push("Como me organizo: "+R.org.join(" "));
+ if(R.pains.length)L.push("O que aponto como trabalhoso: "+R.pains.join("; "));
+ if(R.custos.length)L.push("Custos: "+R.custos.join(", "));
+ if(!R.pains.length&&R.funcionou)L.push("O que funcionou: "+R.funcionou);
+ if(R.lida.length)L.push("Como lido: "+R.lida.join(" "));
+ if(R.prioridade)L.push("O mais importante para mim: “"+R.prioridade+"”"+(R.prioridade_porque?" — "+R.prioridade_porque:""));
+ return L.join("\n");
+}
+function fallbackCopy(host,txt){clear(host); var pre=el('<pre class="dump"></pre>'); pre.textContent=txt; host.appendChild(pre);
+ var r=document.createRange(); r.selectNodeContents(pre); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);}
+
+render();
+</script>
+</body>
+</html>
