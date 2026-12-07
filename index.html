@@ -124,37 +124,35 @@
   .wm-name{font-family:var(--serif); font-size:1.05rem; font-weight:600; color:var(--gold-soft); letter-spacing:.02em}
   .wm-tag{font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted)}
 
-  /* ---------- LANDING: hero dividido (texto esq. / foto dir.) ---------- */
-  .hero{position:relative; width:100%; display:grid; grid-template-columns:1fr; min-height:100svh}
-  @media (min-width:860px){.hero{grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr)}}
-  .hero-panel{display:flex; flex-direction:column; justify-content:center; order:2;
+  /* ---------- LANDING: hero em tela cheia (foto no painel inteiro) ---------- */
+  .hero{position:relative; width:100%; min-height:100svh; display:flex; align-items:flex-end; overflow:hidden; isolation:isolate}
+  .hero-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 36%; z-index:-2}
+  @media (min-width:860px){.hero-img{object-position:50% 42%}}
+  .hero-scrim{position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(to top, rgba(15,26,20,.95) 0%, rgba(15,26,20,.64) 26%, rgba(15,26,20,.16) 54%, rgba(15,26,20,.42) 100%),
+      linear-gradient(to right, rgba(15,26,20,.45), rgba(15,26,20,0) 62%)}
+  .hero-logo{position:absolute; top:clamp(1.3rem,4vh,2.4rem); left:var(--gutter); z-index:1;
+    width:clamp(116px,14vw,146px); height:auto; filter:drop-shadow(0 2px 14px rgba(0,0,0,.55))}
+  .hero-inner{position:relative; width:100%; max-width:690px; margin:0 auto 0 0;
     padding-left:var(--gutter); padding-right:var(--gutter-r);
-    padding-top:clamp(2rem,5vh,3.2rem); padding-bottom:clamp(2.4rem,5vh,3.4rem)}
-  @media (min-width:860px){.hero-panel{order:1; padding-left:clamp(2rem,5vw,4.2rem); padding-right:clamp(1.6rem,3vw,2.8rem)}}
-  .hero-media{position:relative; order:1; min-height:44vh; overflow:hidden; background:var(--surface-2)}
-  @media (min-width:860px){.hero-media{order:2; min-height:100svh}}
-  .hero-media img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 34%}
-  @media (min-width:860px){.hero-media img{object-position:50% 42%}}
-  .hero-media::after{content:""; position:absolute; inset:0;
-    background:linear-gradient(to top, rgba(15,26,20,.32), rgba(15,26,20,0) 40%)}
-  @media (min-width:860px){.hero-media::after{background:linear-gradient(to right, var(--ground), rgba(15,26,20,0) 18%)}}
-  .hero-crest{width:clamp(120px,15vw,152px); height:auto; margin:0 0 1.4rem; display:block}
+    padding-bottom:clamp(2.4rem,7vh,4.2rem); padding-top:clamp(5rem,15vh,8rem)}
   .hero-eyebrow{display:flex; align-items:center; gap:.6rem; margin:0 0 1rem;
-    font-size:.84rem; font-weight:600; letter-spacing:.02em; color:var(--gold)}
-  .hero-eyebrow::before{content:""; width:28px; height:1.5px; background:var(--gold); flex:none}
-  .hero-title{font-family:var(--serif); font-weight:500; color:var(--fg);
-    font-size:clamp(2.05rem,4.3vw,3.1rem); line-height:1.08; letter-spacing:-.02em;
-    text-wrap:balance; margin:0 0 1.1rem; max-width:15ch; outline:none}
-  .hero-sub{color:var(--muted); font-size:clamp(1.02rem,1.25vw,1.12rem); line-height:1.55; max-width:46ch; margin:0 0 .8rem}
-  .hero-note{color:var(--fg); font-size:1.05rem; margin:0 0 1.9rem; font-style:italic; font-family:var(--serif)}
+    font-size:.84rem; font-weight:600; letter-spacing:.02em; color:var(--gold-soft)}
+  .hero-eyebrow::before{content:""; width:28px; height:1.5px; background:var(--gold-soft); flex:none}
+  .hero-title{font-family:var(--serif); font-weight:500; color:#fff;
+    font-size:clamp(2.1rem,5.6vw,3.4rem); line-height:1.07; letter-spacing:-.02em;
+    text-wrap:balance; margin:0 0 1rem; max-width:17ch; outline:none; text-shadow:0 2px 28px rgba(0,0,0,.55)}
+  .hero-sub{color:#ECE7DA; font-size:clamp(1.02rem,1.6vw,1.16rem); line-height:1.5; max-width:46ch; margin:0 0 .7rem; text-shadow:0 1px 16px rgba(0,0,0,.6)}
+  .hero-note{color:var(--gold-soft); font-size:1.05rem; margin:0 0 1.8rem; font-style:italic; font-family:var(--serif); text-shadow:0 1px 16px rgba(0,0,0,.55)}
   .hero-cta{align-self:flex-start}
-  .facts{list-style:none; margin:2.2rem 0 0; padding:1.5rem 0 0; border-top:1px solid var(--line-soft);
-    display:grid; grid-template-columns:1fr 1fr; gap:.7rem 1.4rem; max-width:460px}
-  .fact{display:flex; align-items:center; gap:.5rem; color:var(--muted); font-size:.92rem}
-  .fact::before{content:""; width:5px; height:5px; border-radius:50%; background:var(--gold); flex:none}
+  .hero .btn-primary{box-shadow:0 6px 28px rgba(0,0,0,.42)}
+  .facts{list-style:none; margin:2rem 0 0; padding:1.3rem 0 0; border-top:1px solid rgba(236,231,218,.24);
+    display:grid; grid-template-columns:1fr 1fr; gap:.6rem 1.4rem; max-width:470px}
+  .fact{display:flex; align-items:center; gap:.5rem; color:#DAD5C7; font-size:.9rem; text-shadow:0 1px 12px rgba(0,0,0,.55)}
+  .fact::before{content:""; width:5px; height:5px; border-radius:50%; background:var(--gold-soft); flex:none}
   .scrollcue{display:none}
-  @media (min-width:860px){.scrollcue{display:flex; align-items:center; gap:.45rem; position:absolute; z-index:2;
-    left:clamp(2rem,5vw,4.2rem); bottom:1.5rem; color:var(--muted); font-size:.78rem; letter-spacing:.05em}}
+  @media (min-width:860px){.scrollcue{display:flex; align-items:center; gap:.45rem; position:absolute; z-index:1;
+    right:clamp(1.6rem,4vw,3rem); bottom:1.6rem; color:#DAD5C7; font-size:.78rem; letter-spacing:.05em; text-shadow:0 1px 12px rgba(0,0,0,.55)}}
   .scrollcue svg{width:14px; height:14px}
   @keyframes nudge{0%,100%{transform:translateY(0)} 50%{transform:translateY(3px)}}
   .scrollcue svg{animation:nudge 2.4s ease-in-out infinite}
@@ -578,9 +576,10 @@ function renderIntro(stage){
  clear(stage);
  var root=el('<div class="landing"></div>');
  var hero=el('<section class="hero"></section>');
- hero.innerHTML='<div class="hero-media"><img src="hero-qm.jpg" alt="Retrato de um cavalo alazão de porte forte em um campo, com luz natural"></div>'
-  +'<div class="hero-panel anim-rise">'
-  +'<img class="hero-crest" src="logo-mark.png" alt="AgrOr7" width="150" height="116">'
+ hero.innerHTML='<img class="hero-img" src="hero-haras.jpg" alt="Cavalo alazão de porte forte em uma propriedade equestre, com vegetação verde ao redor">'
+  +'<div class="hero-scrim"></div>'
+  +'<img class="hero-logo" src="logo-mark.png" alt="AgrOr7" width="146" height="113">'
+  +'<div class="hero-inner anim-rise">'
   +'<p class="hero-eyebrow">Uma pesquisa com quem vive o setor</p>'
   +'<h1 class="hero-title" data-focus tabindex="-1">Quem vive o universo equestre tem muito a contar.</h1>'
   +'<p class="hero-sub">Queremos conhecer a realidade de quem faz parte desse universo: como é a sua rotina, o que funciona bem, o que exige mais esforço e o que poderia ser diferente.</p>'
