@@ -15,5 +15,5 @@
       frontend; aqui vai só o endpoint público do form.
    ============================================================ */
 window.RETRATO_CONFIG = {
-  formspree: ""
+  formspree: "https://formspree.io/f/xyejzqvd"
 };
