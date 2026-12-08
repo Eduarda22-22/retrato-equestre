@@ -126,8 +126,8 @@
 
   /* ---------- LANDING: hero em tela cheia (foto no painel inteiro) ---------- */
   .hero{position:relative; width:100%; min-height:100svh; display:flex; align-items:flex-end; overflow:hidden; isolation:isolate}
-  .hero-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 36%; z-index:-2}
-  @media (min-width:860px){.hero-img{object-position:50% 42%}}
+  .hero-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:70% 40%; z-index:-2}
+  @media (min-width:860px){.hero-img{object-position:58% 36%}}
   .hero-scrim{position:absolute; inset:0; z-index:-1;
     background:linear-gradient(to top, rgba(15,26,20,.95) 0%, rgba(15,26,20,.64) 26%, rgba(15,26,20,.16) 54%, rgba(15,26,20,.42) 100%),
       linear-gradient(to right, rgba(15,26,20,.45), rgba(15,26,20,0) 62%)}
@@ -576,7 +576,7 @@ function renderIntro(stage){
  clear(stage);
  var root=el('<div class="landing"></div>');
  var hero=el('<section class="hero"></section>');
- hero.innerHTML='<img class="hero-img" src="hero-haras.jpg" alt="Cavalo alazão de porte forte em uma propriedade equestre, com vegetação verde ao redor">'
+ hero.innerHTML='<img class="hero-img" src="hero-escuro.jpg" alt="Cavalo escuro em galope em um campo verde, com luz natural">'
   +'<div class="hero-scrim"></div>'
   +'<img class="hero-logo" src="logo-mark.png" alt="AgrOr7" width="146" height="113">'
   +'<div class="hero-inner anim-rise">'
